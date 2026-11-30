@@ -74,7 +74,11 @@ public class Trip {
     public Operator getOperator() { return operator; }
     public String getBusName() { return busName; }
     public BusType getBusType() { return busType; }
-    public BigDecimal getRating() { return rating; }
+    /** Điểm của nhà xe (cùng con số ở màn Đánh giá nhà xe); cột trips.rating chỉ là giá trị dự phòng. */
+    public BigDecimal getRating() {
+        BigDecimal fromOperator = operator == null ? null : operator.getRating();
+        return fromOperator != null ? fromOperator : rating;
+    }
     public LocalTime getDepartTime() { return departTime; }
     public int getDurationMinutes() { return durationMinutes; }
     public int getPrice() { return price; }

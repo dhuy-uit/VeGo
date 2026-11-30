@@ -19,6 +19,8 @@ public class Ticket {
     public final String operator;
     public final String busName;
     public final double tripRating;
+    public final int operatorId;
+    public final int reviewCount;
     public final String origin;
     public final String destination;
     public final int departMinutes;
@@ -55,6 +57,8 @@ public class Ticket {
         operator = t.trip.operator;
         busName = t.trip.busName;
         tripRating = t.trip.rating;
+        operatorId = t.trip.operatorId;
+        reviewCount = t.trip.reviewCount;
         origin = t.trip.origin;
         destination = t.trip.destination;
         departMinutes = t.trip.departMinutes;

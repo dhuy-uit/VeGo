@@ -110,11 +110,12 @@ public class TripService {
                 result, operators, minPrice, maxPrice);
     }
 
-    /** Mặc định "Đề xuất": còn ghế trước, đánh giá cao, rồi giờ đi sớm. */
+    /** Mặc định: giờ khởi hành sớm nhất trước. RECOMMENDED = còn ghế trước, đánh giá cao, rồi giờ đi sớm. */
     private static Comparator<TripResponse> comparator(String sort) {
         String s = sort == null ? "" : sort.trim().toUpperCase(Locale.ROOT);
         return switch (s) {
-            case "DEPARTURE" -> Comparator.comparingInt(TripResponse::departMinutes);
+            case "", "DEPARTURE" -> Comparator.comparingInt(TripResponse::departMinutes)
+                    .thenComparing(Comparator.comparingDouble(TripResponse::rating).reversed());
             case "PRICE" -> Comparator.comparingInt(TripResponse::price).thenComparingInt(TripResponse::departMinutes);
             case "RATING" -> Comparator.comparingDouble(TripResponse::rating).reversed()
                     .thenComparingInt(TripResponse::departMinutes);

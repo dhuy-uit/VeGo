@@ -129,6 +129,8 @@ public class HomeService {
                 t.getBusName(),
                 t.getBusType().name(),
                 t.getRating().doubleValue(),
+                t.getOperator().getId(),
+                t.getOperator().getReviewCount(),
                 date,
                 hhmm(depart),
                 hhmm(arriveTotal % (24 * 60)),

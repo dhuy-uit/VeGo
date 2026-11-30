@@ -29,6 +29,16 @@ public final class Format {
         return String.format(VI, "%.1f", value);
     }
 
+    /** 4.8, 1234 -> "4,8 ★ (1.234)"; chưa có số đánh giá thì chỉ "4,8 ★" */
+    public static String ratingWithCount(double value, int count) {
+        return rating(value) + " ★" + (count > 0 ? " (" + count(count) + ")" : "");
+    }
+
+    /** 1234 -> "1.234" */
+    public static String count(int value) {
+        return String.format(VI, "%,d", value);
+    }
+
     /** "18/10/2026" */
     public static String date(Calendar c) {
         return String.format(Locale.ROOT, "%02d/%02d/%d",

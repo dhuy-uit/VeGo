@@ -64,7 +64,7 @@ public class ProfileActivity extends BaseActivity {
         onClick(R.id.row_ai_support, v -> open(SupportChatActivity.class));
         onClick(R.id.row_change_password, v -> open(ChangePasswordActivity.class));
         onClick(R.id.row_notifications, v -> open(NotificationsActivity.class));
-        onClick(R.id.row_help, v -> showComingSoon(R.string.screen_help));
+        onClick(R.id.row_operator_reviews, v -> open(OperatorListActivity.class));
         onClick(R.id.tv_terms, v -> showComingSoon(R.string.screen_terms));
         onClick(R.id.btn_logout, v -> confirmLogout());
     }

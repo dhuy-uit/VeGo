@@ -12,6 +12,8 @@ public record TripResponse(
         String busName,
         String busType,
         double rating,
+        int operatorId,
+        int reviewCount,
         LocalDate departureDate,
         String departTime,
         String arriveTime,

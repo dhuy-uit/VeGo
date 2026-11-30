@@ -111,6 +111,12 @@
             android:name=".tickets.ExchangeTicketActivity"
             android:exported="false" />
         <activity
+            android:name=".account.OperatorListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".account.OperatorReviewsActivity"
+            android:exported="false" />
+        <activity
             android:name=".tickets.ReviewActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

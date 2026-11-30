@@ -206,6 +206,8 @@ public final class ApiModels {
     public static class TripDto {
         public String id, operator, busName, busType;
         public double rating;
+        /** Nhà xe của chuyến và số đánh giá của nhà xe (điểm rating là điểm trung bình của các đánh giá đó). */
+        public int operatorId, reviewCount;
         /** yyyy-MM-dd */
         public String departureDate;
         public String departTime, arriveTime;
@@ -289,6 +291,43 @@ public final class ApiModels {
     public static class Seat {
         public String code;
         public boolean available;
+    }
+
+    /** Một nhà xe (GET /api/v1/operators): rating là điểm trung bình, cùng con số ở danh sách chuyến. */
+    public static class OperatorSummary {
+        public int id;
+        public String code, name;
+        @Nullable public String hotline;
+        public double rating;
+        public int reviewCount;
+    }
+
+    /** Nhà xe kèm số lượng đánh giá theo sao: distribution[0] = số đánh giá 5 sao ... distribution[4] = 1 sao. */
+    public static class OperatorDetail extends OperatorSummary {
+        public int[] distribution;
+    }
+
+    /** Một đánh giá của khách đã đi chuyến của nhà xe. author đã được rút gọn tên. */
+    public static class OperatorReview {
+        public long id;
+        public String author;
+        public int rating;
+        @Nullable public List<String> tags;
+        @Nullable public String comment;
+        @Nullable public String route;
+        /** yyyy-MM-dd */
+        @Nullable public String travelDate;
+        /** ISO-8601, vd 2026-11-20T08:15:30Z */
+        public String createdAt;
+    }
+
+    /** Một trang đánh giá (GET /api/v1/operators/{id}/reviews), mới nhất trước. stars 0 = tất cả. */
+    public static class OperatorReviews {
+        public OperatorDetail operator;
+        public int stars, page, size;
+        public long total;
+        public boolean hasMore;
+        public List<OperatorReview> items;
     }
 
     /** Một tuyến đang bán (GET /api/v1/routes). */

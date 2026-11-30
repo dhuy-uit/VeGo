@@ -127,6 +127,14 @@ public interface VeGoApi {
     @GET("api/v1/routes")
     Call<List<ApiModels.RoutePair>> routes();
 
+    @GET("api/v1/operators")
+    Call<List<ApiModels.OperatorSummary>> operators();
+
+    /** stars = 0 (tất cả) hoặc 1..5; page bắt đầu từ 0. */
+    @GET("api/v1/operators/{id}/reviews")
+    Call<ApiModels.OperatorReviews> operatorReviews(@Path("id") int operatorId, @Query("stars") int stars,
+                                                    @Query("page") int page, @Query("size") int size);
+
     @GET("api/v1/stations")
     Call<List<ApiModels.Station>> stations(@Query("city") String city);
 

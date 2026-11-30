@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một nhà xe: tên + số đánh giá + điểm sao -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card_clickable"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
+
+    <RelativeLayout
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_avatar">
+
+        <TextView
+            android:id="@+id/tv_operator_initials"
+            style="@style/VeGo.AvatarInitials"
+            android:textSize="16sp"
+            tools:text="PT" />
+    </RelativeLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:divider="@drawable/space_4"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <TextView
+            android:id="@+id/tv_operator_name"
+            style="@style/VeGo.Text.BodyStrong"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Phương Trang" />
+
+        <TextView
+            android:id="@+id/tv_operator_count"
+            style="@style/VeGo.Text.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="671 đánh giá" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_operator_rating"
+        style="@style/VeGo.Badge.Mint"
+        tools:text="4,8 ★" />
+
+    <ImageView style="@style/VeGo.MenuChevron" />
+</LinearLayout>

@@ -53,8 +53,9 @@ public class VnPayGateway {
         p.put("vnp_IpAddr", clientIp == null || clientIp.isBlank() ? "127.0.0.1" : clientIp);
         p.put("vnp_CreateDate", TIME.format(createdAt.atZone(VN)));
         p.put("vnp_ExpireDate", TIME.format(expiresAt.atZone(VN)));
-        // Thẻ ngân hàng: vào thẳng danh sách ngân hàng nội địa (thẻ test NCB)
+        // Thẻ ngân hàng: vào thẳng danh sách ngân hàng nội địa; VNPay: vào thẳng ngân hàng cấu hình sẵn (NCB)
         if (payment.getMethod() == Payment.Method.CARD) p.put("vnp_BankCode", "VNBANK");
+        else if (config.directBank() != null) p.put("vnp_BankCode", config.directBank());
 
         String query = canonical(p);
         return config.payUrl() + "?" + query + "&vnp_SecureHash=" + hmacSha512(query);

@@ -243,16 +243,16 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/row_help"
+                    android:id="@+id/row_operator_reviews"
                     style="@style/VeGo.MenuRow">
 
                     <ImageView
                         style="@style/VeGo.MenuIcon"
-                        android:src="@drawable/ic_headset" />
+                        android:src="@drawable/ic_star" />
 
                     <TextView
                         style="@style/VeGo.MenuTitle"
-                        android:text="@string/profile_help" />
+                        android:text="@string/profile_operator_reviews" />
 
                     <ImageView style="@style/VeGo.MenuChevron" />
                 </LinearLayout>
