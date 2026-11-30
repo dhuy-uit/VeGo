@@ -460,6 +460,7 @@ class TicketWalletIntegrationTest {
                 .andExpect(jsonPath("$.todayIndex").value(3));
 
         // Đánh giá chuyến đã đi
+        JsonNode operatorBefore = operator("PT");
         mvc.perform(auth(post("/api/v1/tickets/" + completed + "/review"), token)
                         .content("{\"rating\":6}"))
                 .andExpect(status().isBadRequest());
@@ -468,6 +469,19 @@ class TicketWalletIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.review.rating").value(4))
                 .andExpect(jsonPath("$.review.tags[0]").value("CLEAN"));
+        // Nhà xe có thêm đúng một đánh giá, đánh giá mới nằm đầu danh sách (tên khách đã rút gọn)
+        JsonNode operatorAfter = operator("PT");
+        assertThat(operatorAfter.get("reviewCount").asInt()).isEqualTo(operatorBefore.get("reviewCount").asInt() + 1);
+        JsonNode newest = read(mvc.perform(get("/api/v1/operators/" + operatorAfter.get("id").asInt() + "/reviews")
+                        .param("size", "1")).andExpect(status().isOk())).get("items").get(0);
+        assertThat(newest.get("comment").asText()).isEqualTo("Xe sạch, tài xế vui vẻ");
+        assertThat(newest.get("rating").asInt()).isEqualTo(4);
+        assertThat(newest.get("author").asText()).contains(".");
+        // Sửa lại đánh giá (không thêm đánh giá mới) vẫn tính lại điểm
+        mvc.perform(auth(post("/api/v1/tickets/" + completed + "/review"), token)
+                        .content("{\"rating\":4,\"tags\":[\"clean\",\"ONTIME\"],\"comment\":\"Xe sạch, tài xế vui vẻ\"}"))
+                .andExpect(status().isOk());
+        assertThat(operator("PT").get("reviewCount").asInt()).isEqualTo(operatorAfter.get("reviewCount").asInt());
         mvc.perform(auth(get("/api/v1/notifications"), token))
                 .andExpect(jsonPath("$.items[0].kind").value("REVIEW"));
         // Đã đi rồi thì không hủy được
@@ -486,6 +500,74 @@ class TicketWalletIntegrationTest {
         mvc.perform(get("/api/v1/suggestions"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.main.id").exists());
+    }
+
+    private JsonNode operator(String code) throws Exception {
+        for (JsonNode o : read(mvc.perform(get("/api/v1/operators")).andExpect(status().isOk()))) {
+            if (o.get("code").asText().equals(code)) return o;
+        }
+        throw new AssertionError("Không có nhà xe " + code);
+    }
+
+    /**
+     * Điểm nhà xe ở danh sách chuyến = điểm ở màn Đánh giá nhà xe = trung bình các đánh giá được liệt kê;
+     * đánh giá chia theo số sao và phân trang; danh sách chuyến mặc định sắp theo giờ khởi hành.
+     */
+    @Test
+    void operatorRatingsAreConsistentEverywhere() throws Exception {
+        JsonNode operators = read(mvc.perform(get("/api/v1/operators")).andExpect(status().isOk()));
+        assertThat(operators.size()).isGreaterThanOrEqualTo(4);
+        Map<Integer, JsonNode> byId = new java.util.HashMap<>();
+        for (JsonNode o : operators) {
+            int id = o.get("id").asInt();
+            byId.put(id, o);
+            JsonNode page = read(mvc.perform(get("/api/v1/operators/" + id + "/reviews").param("size", "5"))
+                    .andExpect(status().isOk()));
+            JsonNode dist = page.get("operator").get("distribution");
+            assertThat(dist.size()).isEqualTo(5);
+            int total = 0, sum = 0;
+            for (int i = 0; i < 5; i++) {
+                total += dist.get(i).asInt();
+                sum += dist.get(i).asInt() * (5 - i);
+            }
+            assertThat(total).isEqualTo(o.get("reviewCount").asInt()).isEqualTo(page.get("total").asInt());
+            assertThat(total).isGreaterThanOrEqualTo(40);
+            assertThat(o.get("rating").asDouble()).isEqualTo(Math.round(sum * 10.0 / total) / 10.0);
+
+            // Mới nhất trước, có tên đã rút gọn và tuyến
+            JsonNode items = page.get("items");
+            assertThat(items.size()).isEqualTo(5);
+            assertThat(page.get("hasMore").asBoolean()).isTrue();
+            java.time.Instant previous = null;
+            for (JsonNode item : items) {
+                java.time.Instant at = java.time.Instant.parse(item.get("createdAt").asText());
+                if (previous != null) assertThat(at).isBeforeOrEqualTo(previous);
+                previous = at;
+                assertThat(item.get("author").asText()).isNotBlank();
+                assertThat(item.get("route").asText()).contains("→");
+            }
+
+            // Lọc theo số sao
+            JsonNode twoStars = read(mvc.perform(get("/api/v1/operators/" + id + "/reviews").param("stars", "2")
+                    .param("size", "50")).andExpect(status().isOk()));
+            assertThat(twoStars.get("total").asInt()).isEqualTo(dist.get(3).asInt());
+            for (JsonNode item : twoStars.get("items")) assertThat(item.get("rating").asInt()).isEqualTo(2);
+        }
+        mvc.perform(get("/api/v1/operators/999999/reviews")).andExpect(status().isNotFound());
+
+        // Danh sách chuyến: cùng điểm và số đánh giá với nhà xe, sắp theo giờ khởi hành
+        JsonNode search = read(mvc.perform(get("/api/v1/trips/search").param("origin", "TP. Hồ Chí Minh")
+                        .param("destination", "Đà Lạt").param("date", TRAVEL.toString()))
+                .andExpect(status().isOk()));
+        assertThat(search.get("trips").size()).isGreaterThan(3);
+        int lastDepart = -1;
+        for (JsonNode t : search.get("trips")) {
+            JsonNode op = byId.get(t.get("operatorId").asInt());
+            assertThat(t.get("rating").asDouble()).isEqualTo(op.get("rating").asDouble());
+            assertThat(t.get("reviewCount").asInt()).isEqualTo(op.get("reviewCount").asInt());
+            assertThat(t.get("departMinutes").asInt()).isGreaterThanOrEqualTo(lastDepart);
+            lastDepart = t.get("departMinutes").asInt();
+        }
     }
 
     /** Trợ lý chỉ đề xuất; thao tác chỉ xảy ra khi đúng chủ tài khoản xác nhận bằng token, và chỉ một lần. */

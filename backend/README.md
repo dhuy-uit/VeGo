@@ -26,7 +26,8 @@ backend/
 │   └── seed/       Tài khoản mẫu + lịch sử mẫu (vé, xu, thông báo) cho tài khoản demo
 ├── src/main/resources/
 │   ├── db/migration/   V1 tạo bảng, V2 dữ liệu mẫu, V3 đặt vé + thanh toán, V4 vé / thông báo / Ví xu,
-│   │                   V5 xe / tài xế / phân công / lượt xem đề xuất
+│   │                   V5 xe / tài xế / phân công / lượt xem đề xuất,
+│   │                   V9 đánh giá nhà xe (rating trung bình lưu ở operators, 160 đánh giá mẫu)
 │   └── static/         Trang đặt lại mật khẩu; static/admin = web admin (HTML/CSS/JS thuần)
 ├── postman/        Collection + environment Local/Azure + ảnh test
 ├── deploy/         Script tạo máy ảo Azure và cài server
@@ -63,7 +64,9 @@ Tiền tố `/api/v1`. Lỗi luôn có dạng:
 | POST | `/bookings/{code}/cancel` | ✔ | Hủy giữ chỗ |
 | POST | `/bookings/{code}/payments` | ✔ | `{method: VNPAY}` (CARD vẫn nhận, cũng đi qua VNPay) → `payUrl` để app mở |
 | GET | `/vouchers` | tùy chọn | Mã giảm giá đang có (đăng nhập thì kèm voucher Ví xu của mình, `source: WALLET`) |
-| GET | `/trips/search?origin=&destination=&date=` | – | Tìm chuyến; gõ không dấu / "HCM" vẫn khớp. Lọc tùy chọn: `operator`, `busType`, `slot` (0–3), `minPrice`, `maxPrice`; `sort` = RECOMMENDED \| DEPARTURE \| PRICE \| RATING |
+| GET | `/trips/search?origin=&destination=&date=` | – | Tìm chuyến; gõ không dấu / "HCM" vẫn khớp. Lọc tùy chọn: `operator`, `busType`, `slot` (0–3), `minPrice`, `maxPrice`; `sort` = DEPARTURE (mặc định, giờ đi sớm nhất trước) \| RECOMMENDED \| PRICE \| RATING. Mỗi chuyến kèm `operatorId`, `reviewCount`; `rating` là điểm trung bình của nhà xe |
+| GET | `/operators` | – | Các nhà xe: `rating` (trung bình), `reviewCount` |
+| GET | `/operators/{id}/reviews?stars=&page=&size=` | – | Đánh giá của khách đã đi chuyến của nhà xe (mới nhất trước, lọc `stars` 1–5, `size` mặc định 20, tối đa 50) kèm `operator.distribution` (số đánh giá 5→1 sao). Tên khách được rút gọn |
 | GET | `/trips/{id}?date=` | – | Chi tiết chuyến, số ghế trống theo ngày |
 | GET | `/trips/{id}/seats?date=` | – | Sơ đồ ghế: `decks[].rows[][]{code, available}`, `taken`, `seatsLeft` |
 | GET | `/trips/{id}/stops` | – | Điểm đón / trả (bến chính của chuyến đứng đầu) |
@@ -199,7 +202,7 @@ Muốn app trên máy ảo gọi bản local này thì thêm vào `local.propert
 ## Thanh toán (sandbox)
 
 - Chỉ còn cổng **VNPay** (đã bỏ MoMo; migration `V7` chuyển giao dịch MoMo cũ sang VNPay).
-  Trên trang VNPay người dùng chọn thẻ nội địa hoặc quét QR bằng app ngân hàng.
+  Mặc định URL thanh toán có `vnp_BankCode=NCB` nên mở thẳng trang nhập thẻ NCB (đổi bằng `VNPAY_BANK_CODE`, đặt `ALL` để người dùng tự chọn ngân hàng / QR). Trong app, WebView tự điền sẵn thẻ test khi ở sandbox.vnpayment.vn.
 - **VNPay**: cần `VNPAY_TMN_CODE` + `VNPAY_HASH_SECRET` (đăng ký tại sandbox.vnpayment.vn/devreg)
   trong `.env` trên server. Thẻ test: NCB `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
   IPN URL khai báo trong trang quản lý merchant: `https://<server>/api/v1/payments/vnpay/ipn`.

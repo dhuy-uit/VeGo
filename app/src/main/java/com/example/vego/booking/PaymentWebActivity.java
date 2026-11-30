@@ -34,6 +34,17 @@ public class PaymentWebActivity extends BaseActivity {
     private static final String EXTRA_RESULT_URL = "result_url";
     private static final String EXTRA_TITLE = "title";
 
+    /**
+     * Môi trường thử nghiệm của VNPay: thẻ NCB test công khai trong tài liệu sandbox của VNPay
+     * (không phải thẻ thật, chỉ dùng được trên sandbox). App điền sẵn để mỗi lần test không phải gõ lại;
+     * KHÔNG tự bấm nút, bạn vẫn xem lại và bấm "Tiếp tục" / nhập OTP.
+     */
+    private static final String SANDBOX_HOST = "sandbox.vnpayment.vn";
+    private static final String TEST_CARD_NUMBER = "9704198526191432198";
+    private static final String TEST_CARD_HOLDER = "NGUYEN VAN A";
+    private static final String TEST_CARD_DATE = "07/15";
+    private static final String TEST_OTP = "123456";
+
     private WebView web;
     private String resultUrl;
 
@@ -76,6 +87,11 @@ public class PaymentWebActivity extends BaseActivity {
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 if (isResult(url)) finishWithResult();
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (isSandbox(url)) view.evaluateJavascript(autofillScript(), null);
+            }
         });
 
         setupBackButton(this::finish);
@@ -104,6 +120,36 @@ public class PaymentWebActivity extends BaseActivity {
     protected void onDestroy() {
         web.destroy();
         super.onDestroy();
+    }
+
+    private static boolean isSandbox(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
+        return "https".equals(uri.getScheme()) && SANDBOX_HOST.equals(uri.getHost());
+    }
+
+    /**
+     * Điền thẻ test vào các ô nhập của trang sandbox (trang đổi giao diện theo bước nên thử lại vài lần).
+     * Nhận ô theo id / name / placeholder; ô đã có chữ thì không ghi đè. Không điền được thì trang vẫn dùng bình thường.
+     */
+    private static String autofillScript() {
+        return "(function(){"
+                + "var rules=[[/card.?number|cardnumber|so.?the|s\\u1ed1 th\\u1ebb/i,'" + TEST_CARD_NUMBER + "'],"
+                + "[/holder|ten.?chu|t\\u00ean ch\\u1ee7/i,'" + TEST_CARD_HOLDER + "'],"
+                + "[/date|ngay|phat.?hanh|ph\\u00e1t h\\u00e0nh|expir/i,'" + TEST_CARD_DATE + "'],"
+                + "[/otp/i,'" + TEST_OTP + "']];"
+                + "var setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;"
+                + "function fill(){var inputs=document.querySelectorAll('input');"
+                + "for(var i=0;i<inputs.length;i++){var el=inputs[i];"
+                + "if(el.type==='hidden'||el.type==='password'||el.type==='checkbox'||el.type==='radio'||el.type==='submit'||el.type==='button')continue;"
+                + "if(el.value)continue;"
+                + "var key=(el.id||'')+' '+(el.name||'')+' '+(el.placeholder||'');"
+                + "for(var r=0;r<rules.length;r++){if(rules[r][0].test(key)){"
+                + "setter.call(el,rules[r][1]);"
+                + "el.dispatchEvent(new Event('input',{bubbles:true}));"
+                + "el.dispatchEvent(new Event('change',{bubbles:true}));break;}}}}"
+                + "var n=0;fill();var t=setInterval(function(){fill();if(++n>=8)clearInterval(t);},600);"
+                + "})();";
     }
 
     private boolean isResult(String url) {

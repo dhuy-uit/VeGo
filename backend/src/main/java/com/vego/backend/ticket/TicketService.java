@@ -6,6 +6,7 @@ import com.vego.backend.booking.BookingService;
 import com.vego.backend.common.ApiException;
 import com.vego.backend.config.AppProperties;
 import com.vego.backend.home.HomeService;
+import com.vego.backend.home.OperatorService;
 import com.vego.backend.home.Route;
 import com.vego.backend.home.Trip;
 import com.vego.backend.home.TripRepository;
@@ -65,6 +66,7 @@ public class TicketService {
     private final TripRepository tripRepo;
     private final TripService tripService;
     private final ReviewRepository reviews;
+    private final OperatorService operatorService;
     private final NotificationService notifications;
     private final CoinLedger ledger;
     private final TicketQr qr;
@@ -72,13 +74,14 @@ public class TicketService {
     private final Clock clock;
 
     public TicketService(BookingRepository bookings, BookingService bookingService, TripRepository tripRepo,
-                         TripService tripService, ReviewRepository reviews, NotificationService notifications,
-                         CoinLedger ledger, TicketQr qr, AppProperties props, Clock clock) {
+                         TripService tripService, ReviewRepository reviews, OperatorService operatorService,
+                         NotificationService notifications, CoinLedger ledger, TicketQr qr, AppProperties props, Clock clock) {
         this.bookings = bookings;
         this.bookingService = bookingService;
         this.tripRepo = tripRepo;
         this.tripService = tripService;
         this.reviews = reviews;
+        this.operatorService = operatorService;
         this.notifications = notifications;
         this.ledger = ledger;
         this.qr = qr;
@@ -160,6 +163,7 @@ public class TicketService {
         r.setTags(tags.isEmpty() ? null : String.join(",", tags));
         r.setComment(req.comment() == null || req.comment().isBlank() ? null : req.comment().trim());
         reviews.saveAndFlush(r);
+        operatorService.refreshRating(b.getTrip().getOperator().getId());
         if (first) {
             String operator = b.getTrip().getOperator().getName();
             notifications.push(userId, Notification.Kind.REVIEW, "Cảm ơn bạn đã đánh giá " + operator,

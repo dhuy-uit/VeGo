@@ -1,5 +1,6 @@
 package com.vego.backend.admin;
 
+import com.vego.backend.home.OperatorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -91,6 +92,7 @@ public class AdminDemoData implements ApplicationRunner {
                     .addValue("tz", db.zone.getId()).addValue("users", DEMO_USERS);
             added = db.jdbc.update(BOOKINGS_SQL, p);
             db.jdbc.update(REVIEWS_SQL, p);
+            db.jdbc.update(OperatorService.REFRESH_ALL_SQL, AdminSupport.params());
             p.addValue("eventsFrom", Timestamp.from(max(from, today.minusDays(90)).atStartOfDay(db.zone).toInstant()))
                     .addValue("eventsTo", Timestamp.from(today.atStartOfDay(db.zone).toInstant()));
             db.jdbc.update(CLICKS_FROM_BOOKINGS_SQL, p);
@@ -233,20 +235,32 @@ public class AdminDemoData implements ApplicationRunner {
             ) x
             """;
 
-    /** ~9% vé đã đi có đánh giá, phần lớn 4–5 sao. */
+    /**
+     * ~9% vé đã đi của khách demo có đánh giá. Điểm chia đều theo từng nhà xe (tiếp nối số đánh giá hiện có) để
+     * điểm trung bình của nhà xe bám đúng mức 4,8 / 4,7 / 4,6 / 4,8; lời nhận xét khớp với số sao.
+     */
     static final String REVIEWS_SQL = """
+            WITH picked AS (
+                SELECT b.id AS booking_id, b.user_id, b.trip_id, t.operator_id, o.code,
+                       ((b.travel_date + t.depart_time) AT TIME ZONE :tz) + make_interval(mins => t.duration_minutes + 180) AS reviewed_at,
+                       row_number() OVER (PARTITION BY t.operator_id ORDER BY md5(b.id::text)) AS rn
+                FROM bookings b
+                JOIN trips t ON t.id = b.trip_id
+                JOIN operators o ON o.id = t.operator_id
+                JOIN users u ON u.id = b.user_id AND u.demo
+                WHERE b.status = 'PAID' AND b.travel_date BETWEEN :from AND :to AND b.id % 11 = 0
+                  AND NOT EXISTS (SELECT 1 FROM reviews r WHERE r.booking_id = b.id)
+            ),
+            used AS (SELECT operator_id, count(*) AS c FROM reviews GROUP BY operator_id)
             INSERT INTO reviews (booking_id, user_id, trip_id, operator_id, rating, tags, comment, created_at, updated_at)
-            SELECT b.id, b.user_id, b.trip_id, t.operator_id,
-                   (ARRAY[5,5,5,5,5,4,4,4,3,2])[1 + (b.id % 10)],
-                   (ARRAY['CLEAN,ONTIME', 'STAFF', 'COMFORT,CLEAN', 'ONTIME', NULL])[1 + (b.id / 10 % 5)],
-                   (ARRAY['Xe sạch, tài xế chạy êm.', 'Đúng giờ, nhân viên nhiệt tình.', NULL,
-                          'Giường rộng, ngủ ngon cả chuyến.', 'Xe đến trễ khoảng 20 phút.', NULL])[1 + (b.id / 7 % 6)],
-                   ((b.travel_date + t.depart_time) AT TIME ZONE :tz) + make_interval(mins => t.duration_minutes + 180),
-                   now()
-            FROM bookings b
-            JOIN trips t ON t.id = b.trip_id
-            JOIN users u ON u.id = b.user_id AND u.demo
-            WHERE b.status = 'PAID' AND b.travel_date BETWEEN :from AND :to AND b.id % 11 = 0
+            SELECT p.booking_id, p.user_id, p.trip_id, p.operator_id, x.rating,
+                   CASE WHEN x.rating >= 4 THEN (ARRAY['CLEAN,ONTIME', 'STAFF', 'CLEAN', 'ONTIME', NULL, 'ONTIME,STAFF'])[1 + ('x' || substr(md5(p.booking_id::text), 8, 7))::bit(28)::int % 6] END,
+                   CASE WHEN x.rating >= 4 THEN (ARRAY['Xe sạch sẽ, tài xế lái êm, đến nơi sớm hơn dự kiến.', 'Giường nằm rộng rãi, ngủ ngon suốt chuyến.', 'Nhân viên nhiệt tình, hỗ trợ mang hành lý lên xe.', 'Đúng giờ, xe mới và có sạc điện thoại ở từng chỗ.', 'Chạy đúng lịch, dừng nghỉ hợp lý. Chắc chắn sẽ đi lại.', 'Điều hòa mát vừa phải, chăn gối sạch sẽ.', 'Đặt vé dễ, lên xe nhanh, không phải chờ lâu.', 'Tài xế thân thiện, nhắc giờ đến rất cẩn thận.', 'Ghế ngả thoải mái, nghỉ ngơi được trên đường dài.', 'Rất hài lòng, giá hợp lý so với chất lượng.', 'Xe có nước uống và khăn lạnh, phục vụ chu đáo.', NULL, NULL, NULL])[1 + ('x' || substr(md5(p.booking_id::text), 15, 7))::bit(28)::int % 14]
+                        ELSE (ARRAY['Xe đến trễ khoảng 30 phút, còn lại bình thường.', 'Ghế hơi chật so với giá vé.', 'Xe sạch nhưng xuất bến muộn hơn giờ ghi trên vé.', 'Xe xuất bến trễ gần một tiếng, mong nhà xe thông báo sớm hơn.', 'Điều hòa yếu, chuyến đêm khá nóng.'])[1 + ('x' || substr(md5(p.booking_id::text), 15, 7))::bit(28)::int % 5] END,
+                   p.reviewed_at, now()
+            FROM picked p
+            LEFT JOIN used ON used.operator_id = p.operator_id
+            CROSS JOIN LATERAL (SELECT CASE p.code WHEN 'PT' THEN (ARRAY[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,4,3,5,5,4,5,5,2,5,4,5,5])[1 + ((p.rn + coalesce(used.c, 0)) % 40)::int] WHEN 'TB' THEN (ARRAY[5,3,5,5,5,2,5,4,4,5,5,3,5,5,5,4,5,5,5,5,5,5,4,5,5,5,5,5,4,5,5,5,5,5,5,5,5,5,5,5])[1 + ((p.rn + coalesce(used.c, 0)) % 40)::int] WHEN 'DL' THEN (ARRAY[5,5,5,5,5,5,5,5,5,5,4,4,5,5,4,5,4,3,5,5,4,4,5,5,5,5,5,5,5,5,3,5,5,4,4,2,4,5,5,5])[1 + ((p.rn + coalesce(used.c, 0)) % 40)::int] WHEN 'HL' THEN (ARRAY[5,5,5,5,5,5,5,4,5,5,5,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,2,5,5,5,5,5,5,4,3,5,5,5,5,5])[1 + ((p.rn + coalesce(used.c, 0)) % 40)::int] ELSE 5 END AS rating) x
             ON CONFLICT (booking_id) DO NOTHING
             """;
 

@@ -10,6 +10,9 @@ public class Trip {
     public final String busName;
     public final BusType busType;
     public final double rating;
+    /** Nhà xe và số đánh giá của nhà xe, để mở màn Đánh giá nhà xe từ điểm sao. */
+    public final int operatorId;
+    public final int reviewCount;
     /** Giờ khởi hành tính bằng phút trong ngày, vd 22:00 = 1320. */
     public final int departMinutes;
     public final int durationMinutes;
@@ -23,7 +26,7 @@ public class Trip {
     public final String dropoffAddress;
 
     public Trip(String id, String operator, String busName, BusType busType, double rating,
-                int departMinutes, int durationMinutes, int price, int seatsLeft,
+                int operatorId, int reviewCount, int departMinutes, int durationMinutes, int price, int seatsLeft,
                 String origin, String destination,
                 String pickupStation, String pickupAddress,
                 String dropoffStation, String dropoffAddress) {
@@ -32,6 +35,8 @@ public class Trip {
         this.busName = busName;
         this.busType = busType;
         this.rating = rating;
+        this.operatorId = operatorId;
+        this.reviewCount = reviewCount;
         this.departMinutes = departMinutes;
         this.durationMinutes = durationMinutes;
         this.price = price;
@@ -68,7 +73,7 @@ public class Trip {
     }
 
     public String ratingText() {
-        return Format.rating(rating) + " ★";
+        return Format.ratingWithCount(rating, reviewCount);
     }
 
     /** Đổi dữ liệu chuyến từ API sang lớp Trip mà các màn hình đang dùng. */
@@ -79,7 +84,8 @@ public class Trip {
         } catch (RuntimeException e) {
             type = BusType.SLEEPER;
         }
-        return new Trip(t.id, t.operator, t.busName, type, t.rating, t.departMinutes, t.durationMinutes,
+        return new Trip(t.id, t.operator, t.busName, type, t.rating, t.operatorId, t.reviewCount,
+                t.departMinutes, t.durationMinutes,
                 t.price, t.seatsLeft, t.origin, t.destination,
                 t.pickupStation, t.pickupAddress, t.dropoffStation, t.dropoffAddress);
     }

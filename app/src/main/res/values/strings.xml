@@ -105,14 +105,13 @@
     <string name="profile_ai_support_desc">Giải đáp thắc mắc về vé xe ngay lập tức, 24/7</string>
     <string name="profile_change_password">Đổi mật khẩu</string>
     <string name="profile_notifications">Thông báo</string>
-    <string name="profile_help">Trợ giúp &amp; hỗ trợ</string>
+    <string name="profile_operator_reviews">Đánh giá nhà xe</string>
     <string name="profile_terms">Điều khoản sử dụng · Chính sách bảo mật</string>
     <string name="profile_logout">Đăng xuất</string>
     <string name="profile_version">VéGo · Phiên bản 1.0.0</string>
     <string name="profile_logout_confirm_title">Đăng xuất khỏi VéGo?</string>
     <string name="profile_logout_confirm_message">Bạn sẽ cần đăng nhập lại để đặt vé và xem vé của mình.</string>
     <string name="action_cancel">Hủy</string>
-    <string name="screen_help">Trợ giúp &amp; hỗ trợ</string>
     <string name="screen_terms">Điều khoản sử dụng</string>
 
     <!-- Chỉnh sửa hồ sơ -->
@@ -699,4 +698,19 @@
     <string name="exchange_dialog_review">Xem lại</string>
     <string name="exchange_done_title">Đã đổi vé</string>
     <string name="exchange_done_message">Vé %1$s đã đổi sang %2$s lúc %3$s ngày %4$s, ghế %5$s.</string>
+    <!-- Đánh giá nhà xe -->
+    <string name="operators_title">Đánh giá nhà xe</string>
+    <string name="operators_intro">Xem đánh giá của khách đã đi chuyến để chọn nhà xe phù hợp. Điểm sao là trung bình của tất cả đánh giá bên dưới.</string>
+    <string name="operator_reviews_count">%1$s đánh giá</string>
+    <string name="operator_reviews_filter_all">Tất cả</string>
+    <string name="operator_reviews_filter_5">5 ★</string>
+    <string name="operator_reviews_filter_4">4 ★</string>
+    <string name="operator_reviews_filter_3">3 ★</string>
+    <string name="operator_reviews_filter_2">2 ★</string>
+    <string name="operator_reviews_filter_1">1 ★</string>
+    <string name="operator_reviews_empty">Chưa có đánh giá nào ở mục này.</string>
+    <string name="operator_reviews_more">Xem thêm đánh giá</string>
+    <string name="operator_reviews_loading">Đang tải đánh giá…</string>
+    <string name="operator_review_trip">%1$s · đi ngày %2$s</string>
+    <string name="cd_operator_reviews">Xem đánh giá của nhà xe %1$s</string>
 </resources>

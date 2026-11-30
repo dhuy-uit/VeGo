@@ -1,5 +1,7 @@
 package com.example.vego.common;
 
+import android.content.Context;
+import android.graphics.Paint;
 import android.view.View;
 import android.widget.TextView;
 
@@ -9,6 +11,7 @@ import com.example.vego.R;
 import com.example.vego.data.Format;
 import com.example.vego.data.Ticket;
 import com.example.vego.data.Trip;
+import com.example.vego.account.OperatorReviewsActivity;
 
 import java.util.Calendar;
 
@@ -40,7 +43,8 @@ public final class TripCardBinder {
         double rating = t.tripRating;
         text(card, R.id.tv_operator, t.operator);
         text(card, R.id.tv_bus_name, t.busName);
-        text(card, R.id.tv_rating, Format.rating(rating) + " ★");
+        text(card, R.id.tv_rating, Format.ratingWithCount(rating, t.reviewCount));
+        linkToReviews(card, t.operatorId, t.operator);
         text(card, R.id.tv_depart_time, t.departTime());
         text(card, R.id.tv_origin, t.origin);
         int h = t.durationMinutes / 60, m = t.durationMinutes % 60;
@@ -57,6 +61,7 @@ public final class TripCardBinder {
         text(card, R.id.tv_operator, trip.operator);
         text(card, R.id.tv_bus_name, trip.busName);
         text(card, R.id.tv_rating, trip.ratingText());
+        linkToReviews(card, trip.operatorId, trip.operator);
         text(card, R.id.tv_depart_time, trip.departTime());
         text(card, R.id.tv_origin, trip.origin);
         text(card, R.id.tv_duration, trip.durationText());
@@ -67,6 +72,22 @@ public final class TripCardBinder {
                 : trip.destination);
         text(card, R.id.tv_trip_date, "Ngày đi: " + Format.date(date));
         text(card, R.id.tv_price, Format.money(trip.price));
+    }
+
+    /** Chạm vào điểm sao: xem đánh giá của khách đã đi để chọn nhà xe (không chọn nhầm cả thẻ chuyến). */
+    private static void linkToReviews(View card, int operatorId, String operatorName) {
+        TextView rating = card.findViewById(R.id.tv_rating);
+        if (operatorId <= 0) {
+            rating.setOnClickListener(null);
+            rating.setClickable(false);
+            return;
+        }
+        rating.setPaintFlags(rating.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        rating.setContentDescription(card.getContext().getString(R.string.cd_operator_reviews, operatorName));
+        rating.setOnClickListener(v -> {
+            Context context = v.getContext();
+            context.startActivity(OperatorReviewsActivity.intent(context, operatorId, operatorName));
+        });
     }
 
     private static void setBadge(View card, String label, boolean mint) {

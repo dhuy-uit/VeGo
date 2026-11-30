@@ -45,7 +45,7 @@ public class TripController {
     @Operation(summary = "Tìm chuyến theo điểm đi, điểm đến, ngày đi (không cần đăng nhập)",
             description = "Bộ lọc tùy chọn: operator (nhiều giá trị), busType (LIMOUSINE | SLEEPER | SEATER), "
                     + "slot (0 = 00–06h, 1 = 06–12h, 2 = 12–18h, 3 = 18–24h), minPrice, maxPrice; "
-                    + "sort = RECOMMENDED | DEPARTURE | PRICE | RATING")
+                    + "sort = DEPARTURE (mặc định, giờ đi sớm nhất trước) | RECOMMENDED | PRICE | RATING")
     @GetMapping("/api/v1/trips/search")
     public TripSearchResponse search(
             @RequestParam String origin,

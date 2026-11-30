@@ -31,10 +31,11 @@ public class TripListActivity extends BaseActivity {
     /** Số chuyến hiện trước khi bấm "Xem thêm chuyến" (Figma hiện 3/6). */
     private static final int PAGE_SIZE = 3;
 
-    private enum Sort { RECOMMENDED, DEPARTURE, PRICE, RATING }
+    private enum Sort { DEPARTURE, PRICE, RATING }
 
     private final BookingDraft draft = BookingDraft.get();
-    private Sort sort = Sort.RECOMMENDED;
+    /** Mặc định xếp theo giờ khởi hành (sớm nhất trước). */
+    private Sort sort = Sort.DEPARTURE;
     private boolean showAll = false;
     /** Chuyến đang được chạm chọn (null = chưa chọn, nút "Chọn chuyến" ẩn). */
     private String selectedCode;
@@ -106,9 +107,10 @@ public class TripListActivity extends BaseActivity {
                 });
     }
 
-    /** Bấm chip đang chọn lần nữa thì bỏ sắp xếp, về thứ tự đề xuất. */
+    /** Luôn có một cách sắp xếp đang chọn; bấm lại chip đang chọn thì giữ nguyên. */
     private void toggleSort(Sort target) {
-        sort = (sort == target) ? Sort.RECOMMENDED : target;
+        if (sort == target) return;
+        sort = target;
         render(true);
     }
 
@@ -123,17 +125,16 @@ public class TripListActivity extends BaseActivity {
 
         List<Trip> trips = new ArrayList<>(TripRepository.search(filter));
         switch (sort) {
-            case DEPARTURE: trips.sort(Comparator.comparingInt(t -> t.departMinutes)); break;
             case PRICE: trips.sort(Comparator.comparingInt(t -> t.price)); break;
             case RATING: trips.sort((a, b) -> Double.compare(b.rating, a.rating)); break;
-            default:
-                // Đề xuất: chuyến đi qua bến đón đã chọn ở màn Tìm chuyến lên trước
-                if (draft.preferredPickup != null) {
-                    String preferred = draft.preferredPickup;
-                    trips.sort((a, b) -> Boolean.compare(!preferred.equals(a.pickupStation),
-                            !preferred.equals(b.pickupStation)));
-                }
+            default: {
+                // Giờ khởi hành sớm nhất trước; cùng giờ thì chuyến đi qua bến đón đã chọn lên trước, rồi điểm cao hơn
+                String preferred = draft.preferredPickup;
+                trips.sort(Comparator.<Trip>comparingInt(t -> t.departMinutes)
+                        .thenComparing(t -> preferred == null || !preferred.equals(t.pickupStation))
+                        .thenComparing((a, b) -> Double.compare(b.rating, a.rating)));
                 break;
+            }
         }
 
         tvCount.setText(getString(R.string.list_count, trips.size()));

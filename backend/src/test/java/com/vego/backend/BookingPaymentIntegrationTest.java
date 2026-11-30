@@ -152,7 +152,8 @@ class BookingPaymentIntegrationTest {
                 .andExpect(status().isCreated()));
         assertThat(pay.get("provider").asText()).isEqualTo("VNPAY");
         assertThat(pay.get("payUrl").asText()).contains("vnp_TmnCode=TESTTMN1").contains("vnp_Amount=29000000")
-                .contains("vnp_SecureHash=");
+                // Mở thẳng trang thẻ NCB (thẻ test), khách không phải chọn ngân hàng
+                .contains("vnp_BankCode=NCB").contains("vnp_SecureHash=");
         String txnRef = pay.get("txnRef").asText();
 
         Map<String, String> ipn = new TreeMap<>(Map.of(
