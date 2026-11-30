@@ -48,10 +48,10 @@
     <!-- Quên mật khẩu -->
     <string name="forgot_title">Quên mật khẩu</string>
     <string name="forgot_heading">Đừng lo, VéGo giúp bạn</string>
-    <string name="forgot_subtitle">Nhập số điện thoại hoặc email đã đăng ký. Chúng tôi sẽ gửi hướng dẫn khôi phục mật khẩu.</string>
-    <string name="forgot_button">Gửi hướng dẫn khôi phục</string>
+    <string name="forgot_subtitle">Nhập số điện thoại hoặc email đã đăng ký. VéGo sẽ gửi hướng dẫn lấy lại mật khẩu tới email (Gmail) của tài khoản.</string>
+    <string name="forgot_button">Gửi hướng dẫn qua email</string>
     <string name="forgot_info_title">Kiểm tra hộp thư của bạn</string>
-    <string name="forgot_info_body">Liên kết khôi phục có hiệu lực trong 15 phút. Nếu chưa nhận được, hãy kiểm tra mục thư rác.</string>
+    <string name="forgot_info_body">Liên kết có hiệu lực trong 15 phút. Nếu chưa thấy thư trong Hộp thư đến, hãy kiểm tra mục Thư rác (Spam).</string>
     <string name="forgot_back_to_login">Quay lại đăng nhập</string>
     <string name="forgot_sent">Đã gửi hướng dẫn khôi phục tới %1$s</string>
 
@@ -324,7 +324,7 @@
     <string name="action_close">Đóng</string>
     <string name="welcome_back">Chào mừng trở lại, %1$s!</string>
     <string name="forgot_sent_title">Đã gửi hướng dẫn</string>
-    <string name="forgot_sent_message">Kiểm tra hộp thư %1$s. Liên kết khôi phục có hiệu lực trong 15 phút.</string>
+    <string name="forgot_sent_message">Nếu tài khoản tồn tại, VéGo đã gửi hướng dẫn lấy lại mật khẩu tới email đăng ký của bạn (Gmail). Hãy mở thư, bấm nút Đặt lại mật khẩu trong vòng 15 phút. Không thấy thư thì kiểm tra mục Thư rác (Spam).</string>
     <string name="register_success_title">Tạo tài khoản thành công</string>
     <string name="register_success_message">Chào mừng %1$s đến với VéGo! Đăng nhập để bắt đầu đặt vé.</string>
     <string name="register_go_login">Đăng nhập ngay</string>

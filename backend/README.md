@@ -240,5 +240,10 @@ sinh mật khẩu CSDL + JWT_SECRET ngẫu nhiên (`/opt/vego/backend/.env`) và
 
 Cập nhật code mới: `ssh vego@<địa-chỉ> 'bash /opt/vego/backend/deploy/update.sh'`
 
-Gửi email quên mật khẩu thật: thêm vào `/opt/vego/backend/.env` các biến `SPRING_MAIL_HOST=smtp.gmail.com`,
-`SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` (mật khẩu ứng dụng Gmail), `MAIL_FROM`, rồi chạy lại `update.sh`.
+### Gửi email lấy lại mật khẩu qua Gmail
+1. Tài khoản Gmail dùng để gửi: bật Xác minh 2 bước, rồi tạo **Mật khẩu ứng dụng** (16 ký tự; không phải mật khẩu đăng nhập Gmail).
+2. Trên server chạy một lệnh (tự ghi `.env`, bỏ dấu cách trong mật khẩu, khởi động lại `api`):
+   `sudo -u vego bash /opt/vego/backend/deploy/set-mail.sh ban@gmail.com "abcd efgh ijkl mnop"`
+3. Thử: app > Quên mật khẩu > nhập email của một tài khoản đã đăng ký. Thư có nút **Đặt lại mật khẩu** (mở `reset-password.html`),
+   hiệu lực 15 phút, dùng một lần. Log `api` có dòng `Đã gửi email lấy lại mật khẩu tới ...` (hoặc lỗi SMTP nếu sai mật khẩu).
+Chưa cấu hình thì server chỉ ghi link vào log và cảnh báo lúc khởi động. Gmail gửi được tối đa khoảng 500 thư/ngày.

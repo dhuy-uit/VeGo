@@ -39,7 +39,7 @@ public class ForgotPasswordActivity extends BaseActivity {
                         VeGoDialog.with(ForgotPasswordActivity.this)
                                 .type(VeGoDialog.Type.SUCCESS)
                                 .title(R.string.forgot_sent_title)
-                                .message(getString(R.string.forgot_sent_message, textOf(etAccount)))
+                                .message(R.string.forgot_sent_message)
                                 .primary(R.string.forgot_back_to_login, ForgotPasswordActivity.this::finish)
                                 .secondary(R.string.action_close, null)
                                 .show();
