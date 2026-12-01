@@ -43,7 +43,7 @@
     root.innerHTML = authLayout(`
       ${ui.badge('QUẢN TRỊ VIÊN')}
       <h2>Đăng nhập quản trị</h2>
-      <p class="lead">Chào mừng trở lại. Truy cập không gian điều hành VéGo bằng tài khoản được cấp.</p>
+      <p class="lead">Chào mừng trở lại. Truy cập không gian điều hành VéGo bằng tài khoản được cấp. (Bản cập nhật tháng 12)</p>
       ${flash ? ui.note('Cần đăng nhập lại', esc(flash), 'warn', 'circle-alert') : ''}
       <form id="login" class="stack" style="gap:20px" novalidate>
         ${ui.field('Email quản trị', `<div class="with-icon">${ui.input('account', '', 'type="email" autocomplete="username" placeholder="admin@vego.vn" required')}<span class="trail">${icon('mail', 'ic-18')}</span></div>`, { name: 'account', for: 'f-account' })}
